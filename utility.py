@@ -5,7 +5,7 @@ import numpy as np
 
 from constants import PLOT_CONFIGS
 
-def plot_histograms(df, bins=30, figsize=(12, 8), title=None, plot_configs=None):
+def plot_histograms(df, bins=30, figsize=(12, 8), title=None, plot_configs=None, save=False):
     """
     Plots histograms for a DataFrame's columns. Adapts to single or multiple columns
     and supports a grid layout for multiple variables.
@@ -28,7 +28,7 @@ def plot_histograms(df, bins=30, figsize=(12, 8), title=None, plot_configs=None)
 
         plt.figure(figsize=figsize)
         plt.hist(df.dropna(), bins=bins, color=plot_configs[column]["color"], alpha=0.7, edgecolor="black")
-        plt.title(plot_configs[column]["title"], fontsize=12, fontweight="bold")
+        plt.title(plot_configs[column]["title"], fontsize=12)
         plt.xlabel(plot_configs[column]["label"])
         plt.ylabel("Frequency")
         plt.legend([f"Skewness: {skewness:.2f}\nKurtosis: {kurtosis:.2f}"], loc="upper right", fontsize=10)
@@ -44,7 +44,7 @@ def plot_histograms(df, bins=30, figsize=(12, 8), title=None, plot_configs=None)
 
         fig, axes = plt.subplots(rows, cols_in_row, figsize=figsize)
         if title is not None:
-            fig.suptitle(title, fontsize=16, fontweight="bold")
+            fig.suptitle(title, fontsize=16)
         axes = axes.flatten()
 
         for idx, col in enumerate(df.columns):
@@ -52,7 +52,7 @@ def plot_histograms(df, bins=30, figsize=(12, 8), title=None, plot_configs=None)
             kurtosis = stats.kurtosis(df[col].dropna(), fisher=False)
 
             axes[idx].hist(df[col].dropna(), bins=bins, color=plot_configs[col]["color"], alpha=0.7, edgecolor="black")
-            axes[idx].set_title(plot_configs[col]["title"], fontsize=12, fontweight="bold")
+            axes[idx].set_title(plot_configs[col]["title"], fontsize=12)
             axes[idx].set_xlabel(plot_configs[col]["label"])
             axes[idx].set_ylabel("Frequency")
             axes[idx].grid(True)
@@ -62,4 +62,7 @@ def plot_histograms(df, bins=30, figsize=(12, 8), title=None, plot_configs=None)
             axes[idx].axis("off")
 
         plt.tight_layout()
+        if save:
+            fig.savefig(f"plots/" + title)
         plt.show()
+        
